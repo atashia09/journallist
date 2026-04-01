@@ -1,0 +1,43 @@
+@extends('layouts.app')
+
+@section('title', 'New entry — '.config('app.name'))
+
+@section('content')
+<div style="max-width: 42rem;">
+    <h1 class="fj-font-serif" style="font-size: 1.875rem; margin: 0 0 1.5rem;">New journal entry</h1>
+    <div class="fj-card fj-card--shadow-lg" style="padding: 1.5rem;">
+        <form method="POST" action="{{ route('journal.store') }}" style="display: flex; flex-direction: column; gap: 1rem;">
+            @csrf
+            <div>
+                <label class="fj-label" for="title">Title</label>
+                <input id="title" type="text" name="title" value="{{ old('title') }}" class="fj-input @error('title') is-invalid @enderror" required maxlength="255">
+                @error('title')<p class="fj-text-sm" style="color: #dc2626;">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="fj-label" for="mood">Mood</label>
+                <select id="mood" name="mood" class="fj-input">
+                    <option value="">— Optional —</option>
+                    @foreach ($moodDefs as $m)
+                        <option value="{{ $m['name'] }}" @selected(old('mood', $prefillMood) === $m['name'])>{{ $m['label'] }}</option>
+                    @endforeach
+                </select>
+                @error('mood')<p class="fj-text-sm" style="color: #dc2626;">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="fj-label" for="entry_date">Date</label>
+                <input id="entry_date" type="date" name="entry_date" value="{{ old('entry_date', now()->toDateString()) }}" class="fj-input @error('entry_date') is-invalid @enderror" required>
+                @error('entry_date')<p class="fj-text-sm" style="color: #dc2626;">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="fj-label" for="content">Content</label>
+                <textarea id="content" name="content" rows="8" class="fj-input @error('content') is-invalid @enderror" style="resize: vertical;">{{ old('content') }}</textarea>
+                @error('content')<p class="fj-text-sm" style="color: #dc2626;">{{ $message }}</p>@enderror
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <button type="submit" class="fj-btn fj-btn--primary">Save entry</button>
+                <a href="{{ route('journal.index') }}" class="fj-btn fj-btn--outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
